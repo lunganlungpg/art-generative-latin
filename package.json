@@ -1,0 +1,41 @@
+{
+  "name": "art-generative-latin",
+  "version": "0.1.0",
+  "description": "Posters and quilts from Latin squares",
+  "type": "module",
+  "exports": "./src/index.js",
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "author": "Lunganlung P. G.",
+  "license": "MIT",
+  "keywords": [
+    "generative art",
+    "Latin squares",
+    "orthogonal Latin squares",
+    "finite fields",
+    "Hadamard matrix",
+    "Steiner triple system",
+    "SVG"
+  ],
+  "homepage": "https://lunganlungpg.github.io/art-generative-latin/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lunganlungpg/art-generative-latin.git"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "examples": "node examples/run.js",
+    "format": "prettier --write src tests examples",
+    "check": "prettier --check src tests examples"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  },
+  "prettier": {
+    "printWidth": 100
+  }
+}
