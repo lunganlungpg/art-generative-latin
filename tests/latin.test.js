@@ -124,3 +124,29 @@ test("colours: valid, different, and OKLab agrees with itself", () => {
 test("too large quilts are refused", () => {
   assert.throws(() => A.quilt(A.squares(16)));
 });
+
+test("a plotter changes every pen only once", () => {
+  const n = 7;
+  const svg = A.quilt(A.squares(n).slice(0, 4), { style: "plotter" });
+  const order = [...svg.matchAll(/ stroke="(#[0-9a-f]{6})"/g)].map((m) => m[1]);
+  assert.equal(order.length, n + 1); // the frame and one layer for each colour
+  assert.equal(new Set(order).size, n + 1);
+  const layers = svg.split('inkscape:groupmode="layer"').slice(1);
+  assert.equal((layers[0].match(/<rect/g) ?? []).length, n * n);
+  for (const l of layers.slice(1)) assert.equal((l.match(/<path/g) ?? []).length, n);
+  assert.ok(A.verify(svg).ok);
+  assert.ok(!A.quilt(A.squares(n)).includes("inkscape"));
+});
+
+test("a size on paper", () => {
+  const svg = A.weaving(A.hadamard(12));
+  const [w, h] = svg
+    .match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/)
+    .slice(1)
+    .map(Number);
+  const big = A.onPaper(svg, 190);
+  assert.match(big, /<svg width="190mm" height="[\d.]+mm" /);
+  assert.ok(Math.abs(+big.match(/height="([\d.]+)mm"/)[1] - (190 * h) / w) < 0.01);
+  assert.ok(A.verify(big).ok);
+  assert.throws(() => A.onPaper(svg, 0));
+});

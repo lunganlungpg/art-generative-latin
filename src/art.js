@@ -72,13 +72,14 @@ export function shuffleTriples(triples, v, seed) {
 
 export const LAYERS = ["colour", "shape", "turn", "ground"];
 
-const wrap = (w, h, title, data, body, paper) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(w)} ${f(h)}" role="img" aria-label="${title}"><title>${title}</title><metadata>${JSON.stringify(data)}</metadata>${paper ? `<rect width="${f(w)}" height="${f(h)}" fill="${paper}"/>` : ""}${body}</svg>\n`;
+const wrap = (w, h, title, data, body, paper, more = "") =>
+  `<svg xmlns="http://www.w3.org/2000/svg"${more} viewBox="0 0 ${f(w)} ${f(h)}" role="img" aria-label="${title}"><title>${title}</title><metadata>${JSON.stringify(data)}</metadata>${paper ? `<rect width="${f(w)}" height="${f(h)}" fill="${paper}"/>` : ""}${body}</svg>\n`;
 
 /**
  * A quilt of n x n tiles. The first square chooses the colour, the second the shape, the third the
  * turn and the fourth the shade of the ground. Fewer squares use fewer layers.
- * style: 'quilt' (filled) or 'plotter' (outlines only, one colour per pen).
+ * style: 'quilt' (filled) or 'plotter' (outlines only). For a plotter all lines of one pen are
+ * together in one layer (Inkscape reads the names), so every pen is changed only once.
  */
 export function quilt(squares, { palette = "meadow", style = "quilt", margin = 0.6 } = {}) {
   const n = squares[0].length;
@@ -89,6 +90,8 @@ export function quilt(squares, { palette = "meadow", style = "quilt", margin = 0
   const col = colours(palette, n);
   const s = 40;
   let body = "";
+  const pens = new Map([[ink, ""], ...col.map((c) => [c, ""])]);
+  const draw = (pen, path) => pens.set(pen, pens.get(pen) + path);
   for (let i = 0; i < n; i++)
     for (let j = 0; j < n; j++) {
       const [x, y] = [(j + margin) * s, (i + margin) * s];
@@ -99,18 +102,35 @@ export function quilt(squares, { palette = "meadow", style = "quilt", margin = 0
         const gaps = D ? D[i][j] : 0;
         for (let k = 0; k < gaps; k++) {
           const p = (s * (k + 1)) / (gaps + 1);
-          body += `<path d="M${f(x + 1.5)} ${f(y + p)}h2.6" stroke="${ink}" stroke-width=".4"/>`;
+          draw(ink, `<path d="M${f(x + 1.5)} ${f(y + p)}h2.6"/>`);
         }
-        body += `<rect x="${f(x + 1)}" y="${f(y + 1)}" width="${s - 2}" height="${s - 2}" fill="none" stroke="${ink}" stroke-width=".4"/>`;
+        draw(ink, `<rect x="${f(x + 1)}" y="${f(y + 1)}" width="${s - 2}" height="${s - 2}"/>`);
       } else {
         body += `<rect x="${f(x + 0.6)}" y="${f(y + 0.6)}" width="${s - 1.2}" height="${s - 1.2}" rx="2" fill="${ink}" fill-opacity="${f(0.04 + 0.5 * shade)}"/>`;
       }
-      const paint = line ? `fill="none" stroke="${c}" stroke-width=".06"` : `fill="${c}"`;
-      body += `<path transform="translate(${f(x + s / 2)} ${f(y + s / 2)}) rotate(${f(turn)}) scale(${f(s * 0.36)})" d="${SHAPES[B ? B[i][j] : 0][1]}" ${paint}/>`;
+      const paint = line ? 'stroke-width=".06"' : `fill="${c}"`;
+      const tile = `<path transform="translate(${f(x + s / 2)} ${f(y + s / 2)}) rotate(${f(turn)}) scale(${f(s * 0.36)})" d="${SHAPES[B ? B[i][j] : 0][1]}" ${paint}/>`;
+      if (line) draw(c, tile);
+      else body += tile;
     }
+  if (line)
+    body = [...pens]
+      .map(
+        ([c, d], k) =>
+          `<g inkscape:groupmode="layer" inkscape:label="${k + 1} ${k ? "pen" : "frame"} ${c}" fill="none" stroke="${c}" stroke-width=".4">${d}</g>`,
+      )
+      .join("");
   const size = (n + 2 * margin) * s;
   const data = { design: "orthogonal Latin squares", order: n, squares: squares.slice(0, 4) };
-  return wrap(size, size, `Quilt of order ${n}`, data, body, paper);
+  const more = line ? ' xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"' : "";
+  return wrap(size, size, `Quilt of order ${n}`, data, body, paper, more);
+}
+
+/** The same picture with a size on paper: width in millimetres, for printers, plotters and lasers. */
+export function onPaper(svg, mm) {
+  if (!(mm > 0)) throw new Error("the width must be a number of millimetres above 0");
+  const [, w, h] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
+  return svg.replace("<svg ", `<svg width="${f(mm)}mm" height="${f((mm * h) / w)}mm" `);
 }
 
 /** A weaving: warp threads go over or under the weft where the Hadamard matrix is +1 or -1. */
