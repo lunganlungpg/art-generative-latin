@@ -41,7 +41,7 @@ table{border-collapse:collapse;font:14px system-ui,sans-serif}td,th{border-botto
 <p>In a good experiment every treatment meets every condition equally often. The same mathematics makes quilts in which every colour meets every shape exactly once, and every shape every turn. Make your own, and download it with the proof inside.</p>
 <nav><a href="#make">Make a picture</a><a href="#proof">Check the proof</a><a href="#six">The size that does not exist</a><a href="https://github.com/lunganlungpg/art-generative-latin/blob/main/docs/methods.md">Maths</a><a href="https://github.com/lunganlungpg/art-generative-latin">Code</a></nav>
 <section id="make"><h2>1. Make a picture</h2>
-<div class="demo"><div class="c"><label>Picture<select id="kind"><option value="q">Quilt from Latin squares</option><option value="p">Quilt for a pen plotter or laser</option><option value="w">Weaving from a Hadamard matrix</option><option value="s">Window from a triple system</option></select></label><label>Size<select id="n"></select></label><label>Colours<select id="pal"><option value="meadow">Meadow</option><option value="clay">Clay</option><option value="lagoon">Lagoon</option><option value="night">Night</option></select></label><label id="lab">Layers<select id="lay"><option value="4">colour, shape, turn, ground</option><option value="3">colour, shape, turn</option><option value="2">colour, shape</option></select></label></div>
+<div class="demo"><div class="c"><label>Picture<select id="kind"><option value="q">Quilt from Latin squares</option><option value="p">Quilt for a pen plotter or laser</option><option value="w">Weaving from a Hadamard matrix</option><option value="s">Window from a triple system</option></select></label><label>Size<select id="n"></select></label><label>Colours<select id="pal"><option value="meadow">Meadow</option><option value="clay">Clay</option><option value="lagoon">Lagoon</option><option value="night">Night</option></select></label><label id="lab">Layers<select id="lay"><option value="4">colour, shape, turn, ground</option><option value="3">colour, shape, turn</option><option value="2">colour, shape</option></select></label><label>Size on paper (SVG)<select id="mm"><option value="0">as the program likes</option><option value="190">190 mm wide, for A4</option><option value="277">277 mm wide, for A3</option><option value="400">400 mm wide, for A2</option></select></label></div>
 <div class="c"><button id="new">Another one</button><button id="svg">Save SVG</button><button id="png">Save PNG</button></div>
 <div id="pic"></div><p class="note" id="ver"></p></div></section>
 <section id="proof"><h2>2. Check the proof, or break it</h2>
@@ -66,7 +66,7 @@ const T=A=>A[0].map((_,j)=>A.map(r=>r[j]));
 const mul=(A,B)=>{const m=B[0].length;return A.map(r=>{const o=new Array(m).fill(0);r.forEach((a,k)=>{if(a)for(let j=0;j<m;j++)o[j]+=a*B[k][j]});return o})};
 function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...range(n).map(j=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=c;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c&&M[r][c]){const f=M[r][c];for(let j=c;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
 const trace=A=>A.reduce((s,r,i)=>s+r[i],0);
-function ticks(a,b,n=5){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].find(k=>k*p>=r*.999)*p,o=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+s*1e-9;t+=s)o.push(+t.toPrecision(12));return o}
+function ticks(a,b,n=5){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].find(k=>k*p>=r*.999)*p,o=[];for(let i=Math.ceil(a/s-1e-9);i*s<=b+s*1e-9;i++)o.push(+(i*s).toPrecision(12));return o}
 const short=t=>Math.abs(t)>=1e5?t.toLocaleString('en-US',{notation:'compact'}):(''+(+t.toPrecision(6))).replace('-','−');
 /* line and point chart: {x:[a,b], y:[a,b], xl, yl, h, series:[{name,color,pts,dash,dots,area}], marks:[{x|y,label}], fx, fy} */
 function chart(id,o){const el=$(id),W=Math.max(320,Math.min(900,el.clientWidth||640)),H=o.h||270,L=58,R=16,TT=26,B=42,X=v=>L+(v-o.x[0])/(o.x[1]-o.x[0])*(W-L-R),Y=v=>H-B-(v-o.y[0])/(o.y[1]-o.y[0])*(H-B-TT),cl=v=>Math.max(o.y[0],Math.min(o.y[1],v));
@@ -587,13 +587,14 @@ function shuffleTriples(triples, v, seed) {
 
 const LAYERS = ["colour", "shape", "turn", "ground"];
 
-const wrap = (w, h, title, data, body, paper) =>
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(w)} ${f(h)}" role="img" aria-label="${title}"><title>${title}</title><metadata>${JSON.stringify(data)}</metadata>${paper ? `<rect width="${f(w)}" height="${f(h)}" fill="${paper}"/>` : ""}${body}</svg>\n`;
+const wrap = (w, h, title, data, body, paper, more = "") =>
+  `<svg xmlns="http://www.w3.org/2000/svg"${more} viewBox="0 0 ${f(w)} ${f(h)}" role="img" aria-label="${title}"><title>${title}</title><metadata>${JSON.stringify(data)}</metadata>${paper ? `<rect width="${f(w)}" height="${f(h)}" fill="${paper}"/>` : ""}${body}</svg>\n`;
 
 /**
  * A quilt of n x n tiles. The first square chooses the colour, the second the shape, the third the
  * turn and the fourth the shade of the ground. Fewer squares use fewer layers.
- * style: 'quilt' (filled) or 'plotter' (outlines only, one colour per pen).
+ * style: 'quilt' (filled) or 'plotter' (outlines only). For a plotter all lines of one pen are
+ * together in one layer (Inkscape reads the names), so every pen is changed only once.
  */
 function quilt(squares, { palette = "meadow", style = "quilt", margin = 0.6 } = {}) {
   const n = squares[0].length;
@@ -604,6 +605,8 @@ function quilt(squares, { palette = "meadow", style = "quilt", margin = 0.6 } = 
   const col = colours(palette, n);
   const s = 40;
   let body = "";
+  const pens = new Map([[ink, ""], ...col.map((c) => [c, ""])]);
+  const draw = (pen, path) => pens.set(pen, pens.get(pen) + path);
   for (let i = 0; i < n; i++)
     for (let j = 0; j < n; j++) {
       const [x, y] = [(j + margin) * s, (i + margin) * s];
@@ -614,18 +617,35 @@ function quilt(squares, { palette = "meadow", style = "quilt", margin = 0.6 } = 
         const gaps = D ? D[i][j] : 0;
         for (let k = 0; k < gaps; k++) {
           const p = (s * (k + 1)) / (gaps + 1);
-          body += `<path d="M${f(x + 1.5)} ${f(y + p)}h2.6" stroke="${ink}" stroke-width=".4"/>`;
+          draw(ink, `<path d="M${f(x + 1.5)} ${f(y + p)}h2.6"/>`);
         }
-        body += `<rect x="${f(x + 1)}" y="${f(y + 1)}" width="${s - 2}" height="${s - 2}" fill="none" stroke="${ink}" stroke-width=".4"/>`;
+        draw(ink, `<rect x="${f(x + 1)}" y="${f(y + 1)}" width="${s - 2}" height="${s - 2}"/>`);
       } else {
         body += `<rect x="${f(x + 0.6)}" y="${f(y + 0.6)}" width="${s - 1.2}" height="${s - 1.2}" rx="2" fill="${ink}" fill-opacity="${f(0.04 + 0.5 * shade)}"/>`;
       }
-      const paint = line ? `fill="none" stroke="${c}" stroke-width=".06"` : `fill="${c}"`;
-      body += `<path transform="translate(${f(x + s / 2)} ${f(y + s / 2)}) rotate(${f(turn)}) scale(${f(s * 0.36)})" d="${SHAPES[B ? B[i][j] : 0][1]}" ${paint}/>`;
+      const paint = line ? 'stroke-width=".06"' : `fill="${c}"`;
+      const tile = `<path transform="translate(${f(x + s / 2)} ${f(y + s / 2)}) rotate(${f(turn)}) scale(${f(s * 0.36)})" d="${SHAPES[B ? B[i][j] : 0][1]}" ${paint}/>`;
+      if (line) draw(c, tile);
+      else body += tile;
     }
+  if (line)
+    body = [...pens]
+      .map(
+        ([c, d], k) =>
+          `<g inkscape:groupmode="layer" inkscape:label="${k + 1} ${k ? "pen" : "frame"} ${c}" fill="none" stroke="${c}" stroke-width=".4">${d}</g>`,
+      )
+      .join("");
   const size = (n + 2 * margin) * s;
   const data = { design: "orthogonal Latin squares", order: n, squares: squares.slice(0, 4) };
-  return wrap(size, size, `Quilt of order ${n}`, data, body, paper);
+  const more = line ? ' xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"' : "";
+  return wrap(size, size, `Quilt of order ${n}`, data, body, paper, more);
+}
+
+/** The same picture with a size on paper: width in millimetres, for printers, plotters and lasers. */
+function onPaper(svg, mm) {
+  if (!(mm > 0)) throw new Error("the width must be a number of millimetres above 0");
+  const [, w, h] = svg.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number);
+  return svg.replace("<svg ", `<svg width="${f(mm)}mm" height="${f((mm * h) / w)}mm" `);
 }
 
 /** A weaving: warp threads go over or under the weft where the Hadamard matrix is +1 or -1. */
@@ -744,7 +764,7 @@ function verify(svg) {
     text: `Each of the ${(d.points * (d.points - 1)) / 2} pairs of points ${ok ? "lies" : "does not lie"} in exactly one of the ${d.triples.length} triangles.`,
   };
 }
-return{random,shuffled,shuffleSquares,SHAPES,shuffleHadamard,shuffleTriples,LAYERS,quilt,weaving,window_,verify}})());
+return{random,shuffled,shuffleSquares,SHAPES,shuffleHadamard,shuffleTriples,LAYERS,quilt,onPaper,weaving,window_,verify}})());
 return M})();
 const SIZES={q:[3,4,5,7,8,9,10,11,12,13],p:[3,4,5,7,8,9,10,11,12,13],w:[4,8,12,16,20,24,28,32],s:[7,9,13,15,19,21,25]},DEF={q:7,p:5,w:16,s:13};let seed=3,S=null,W=null,pic='',sel=null;
 function sizes(){const k=$('kind').value;$('n').innerHTML=SIZES[k].map(n=>`<option${n===DEF[k]?' selected':''}>${n}</option>`).join('');$('lab').style.display=k==='q'||k==='p'?'':'none'}
@@ -758,7 +778,7 @@ const C=A.pairCounts(W[i],W[j]);field('tab',n,n,(r,c)=>({t:C[r][c]===1?'✓':C[r
 const bad=C.flat().filter(x=>x!==1).length,lat=W.map(A.isLatin),row=lat.every(Boolean);$('say').textContent=sel?'Now click the second tile.':!row||bad?`${bad?`${bad} of ${n*n} boxes are wrong: some combinations appear twice, others never.`:'These two layers still fit together.'} ${row?'':'And a colour appears twice in a row or column.'}`:`All ${n*n} combinations appear exactly once, and every row and column has everything once.`}
 $('kind').oninput=()=>{sizes();make()};['n','pal','lay'].forEach(i=>$(i).oninput=make);$('a').oninput=$('b').oninput=check;$('new').onclick=()=>{seed=seed%9973+7;make()};$('undo').onclick=()=>{W=structuredClone(S);sel=null;check()};
 const save=(u,n)=>{const a=document.createElement('a');a.href=u;a.download=n;a.click()},nm=()=>`latin-${$('kind').value}-${$('n').value}-${seed}`;
-$('svg').onclick=()=>save(URL.createObjectURL(new Blob([pic],{type:'image/svg+xml'})),nm()+'.svg');
+$('svg').onclick=()=>save(URL.createObjectURL(new Blob([val('mm')?A.onPaper(pic,val('mm')):pic],{type:'image/svg+xml'})),nm()+'.svg');
 $('png').onclick=()=>{const im=new Image(),[,w,h]=pic.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number),z=2400;im.onload=()=>{const c=document.createElement('canvas');c.width=z;c.height=Math.round(z*h/w);const g=c.getContext('2d');if($('kind').value==='p'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>save(URL.createObjectURL(b),nm()+'.png'))};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pic.replace('<svg ',`<svg width="${z}" height="${Math.round(z*h/w)}" `))};
 $('euler').onclick=()=>{$('eu').textContent='Working …';setTimeout(()=>{const t=performance.now();let n=0,z=0,m=0;for(const L of A.reducedSquares(6)){n++;if(!A.transversals(L).length)z++;if(A.mate(L))m++}$('eu').textContent=`${n.toLocaleString('en-US')} squares tried in ${fmt((performance.now()-t)/1000,2)} seconds. These are all squares whose first row and column are in order, and every other one is only a reordering. ${z.toLocaleString('en-US')} of them have no suitable group at all. Squares with a partner: ${m}.`},30)};
 sizes();make();
