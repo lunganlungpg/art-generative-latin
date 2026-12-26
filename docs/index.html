@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>art-generative-latin: Posters and quilts from Latin squares</title>
+<meta name="description" content="Generative art from experimental designs: every colour meets every shape exactly once, and the picture carries its own proof.">
+<style>
+:root{--bg:#fff;--panel:#f7f7f5;--ink:#191919;--muted:#5f5f5f;--line:#dcdcd8;--grid:#e7e7e7;--s1:#257de0;--s2:#e0601f;--s3:#009e7f;--grey:#9a9a9a;--cell:#ecebe6}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--panel:#222;--ink:#efefef;--muted:#a8a8a8;--line:#3b3b3b;--grid:#303030;--s1:#4b9cf2;--s2:#e06a2c;--s3:#10a585;--grey:#7d7d7d;--cell:#333}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Georgia,"Times New Roman",serif}
+main{max-width:960px;margin:0 auto;padding:32px 16px 64px}h1{font-size:1.9rem;line-height:1.25;margin:0 0 .4em}h2{font-size:1.35rem;margin:2.2em 0 .3em;padding-top:.6em;border-top:1px solid var(--line)}
+p{max-width:46em;margin:.5em 0 1em}a{color:var(--s1)}nav{font:14px system-ui,sans-serif;display:flex;flex-wrap:wrap;gap:6px 18px;margin:1em 0}
+.demo{font:14px/1.45 system-ui,sans-serif;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.c{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:10px}
+label{display:flex;flex-direction:column;gap:2px;color:var(--muted);flex:1 1 150px;max-width:230px}
+output{color:var(--ink);font-variant-numeric:tabular-nums}input[type=range]{width:100%;min-height:28px;accent-color:var(--s1)}
+select,button{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 12px;min-height:42px}button{cursor:pointer}button:hover{border-color:var(--s1)}
+:focus-visible{outline:2px solid var(--s1);outline-offset:2px}
+svg{display:block;width:100%;height:auto;touch-action:pan-y}svg text{font:12px system-ui,sans-serif;fill:var(--muted)}svg text.i{fill:var(--ink)}svg text.m{text-anchor:middle;dominant-baseline:central}
+.stats{display:flex;flex-wrap:wrap;gap:6px 28px;margin:10px 0}.stats b{display:block;font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}.stats span{color:var(--muted);font-size:13px}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--muted);margin:4px 0}.key i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:middle}.key i.b{height:12px;width:12px;border-radius:2px}
+.note{color:var(--muted);font-size:13px;margin:.6em 0 0;max-width:none}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 24px}.two h3{font-size:14px;margin:0 0 6px;font-weight:600}
+.wrap{position:relative}.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:4px 8px;font-size:12px;color:var(--ink);white-space:nowrap;display:none}
+table{border-collapse:collapse;font:14px system-ui,sans-serif}td,th{border-bottom:1px solid var(--line);padding:5px 14px 5px 0;text-align:right;font-variant-numeric:tabular-nums}th{color:var(--muted);font-weight:500}td:first-child,th:first-child{text-align:left}
+</style>
+</head>
+<body><main>
+<h1>Posters and quilts from Latin squares</h1>
+<p>In a good experiment every treatment meets every condition equally often. The same mathematics makes quilts in which every colour meets every shape exactly once, and every shape every turn. Make your own, and download it with the proof inside.</p>
+<nav><a href="#make">Make a picture</a><a href="#proof">Check the proof</a><a href="#six">The size that does not exist</a><a href="https://github.com/lunganlungpg/art-generative-latin/blob/main/docs/methods.md">Maths</a><a href="https://github.com/lunganlungpg/art-generative-latin">Code</a></nav>
+<section id="make"><h2>1. Make a picture</h2>
+<div class="demo"><div class="c"><label>Picture<select id="kind"><option value="q">Quilt from Latin squares</option><option value="p">Quilt for a pen plotter or laser</option><option value="w">Weaving from a Hadamard matrix</option><option value="s">Window from a triple system</option></select></label><label>Size<select id="n"></select></label><label>Colours<select id="pal"><option value="meadow">Meadow</option><option value="clay">Clay</option><option value="lagoon">Lagoon</option><option value="night">Night</option></select></label><label id="lab">Layers<select id="lay"><option value="4">colour, shape, turn, ground</option><option value="3">colour, shape, turn</option><option value="2">colour, shape</option></select></label></div>
+<div class="c"><button id="new">Another one</button><button id="svg">Save SVG</button><button id="png">Save PNG</button></div>
+<div id="pic"></div><p class="note" id="ver"></p></div></section>
+<section id="proof"><h2>2. Check the proof, or break it</h2>
+<p>Choose two layers of the quilt. The table has one box for every combination, for example each colour with each shape. A good quilt fills each box once. Then click two tiles in the quilt to swap their colours, and see what happens.</p>
+<div class="demo"><div class="c"><label>First layer<select id="a"></select></label><label>Second layer<select id="b"></select></label><button id="undo">Repair</button></div>
+<div class="two"><div><h3>The quilt</h3><div id="mini" style="cursor:pointer"></div></div><div><h3 id="th"></h3><div id="tab"></div></div></div><p class="note" id="say"></p></div></section>
+<section id="six"><h2>3. The size that does not exist</h2>
+<p>In 1782 Euler asked for 36 officers, of six ranks and six regiments, in a square with every rank and every regiment once in each row and column. It cannot be done. Gaston Tarry proved it in 1900 by trying all cases by hand. Your browser needs less than a second.</p>
+<div class="demo"><button id="euler">Try all squares of size 6</button><p class="note" id="eu">A partner exists if the cells of a square can be divided into six groups, each with all rows, all columns and all six symbols.</p></div>
+<p>Euler thought that sizes 10, 14, 18 and so on are impossible as well. This took until 1959 to be refuted. Size 10 is in the list above.</p></section>
+<style>#pic svg{max-width:620px;margin:auto}#mini svg{max-width:420px}#mini .sel{outline:3px solid var(--s2)}</style>
+</main>
+<script>
+/* small helpers: matrices, random numbers, charts */
+const $=id=>document.getElementById(id),val=id=>+$(id).value,out=(id,t)=>{$(id+'-o').textContent=t};
+const fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−'):'–';
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const gauss=u=>Math.sqrt(-2*Math.log(1-u()))*Math.cos(2*Math.PI*u());
+const shuffle=(a,u)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(u()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>Array.from({length:n},(_,i)=>i),zeros=(n,m)=>range(n).map(()=>new Array(m).fill(0));
+const T=A=>A[0].map((_,j)=>A.map(r=>r[j]));
+const mul=(A,B)=>{const m=B[0].length;return A.map(r=>{const o=new Array(m).fill(0);r.forEach((a,k)=>{if(a)for(let j=0;j<m;j++)o[j]+=a*B[k][j]});return o})};
+function inv(A){const n=A.length,M=A.map((r,i)=>[...r,...range(n).map(j=>+(i===j))]);for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(M[r][c])>Math.abs(M[p][c]))p=r;if(Math.abs(M[p][c])<1e-12)return null;[M[c],M[p]]=[M[p],M[c]];const d=M[c][c];for(let j=c;j<2*n;j++)M[c][j]/=d;for(let r=0;r<n;r++)if(r!==c&&M[r][c]){const f=M[r][c];for(let j=c;j<2*n;j++)M[r][j]-=f*M[c][j]}}return M.map(r=>r.slice(n))}
+const trace=A=>A.reduce((s,r,i)=>s+r[i],0);
+function ticks(a,b,n=5){const r=(b-a)/n,p=10**Math.floor(Math.log10(r)),s=[1,2,5,10].find(k=>k*p>=r*.999)*p,o=[];for(let t=Math.ceil(a/s-1e-9)*s;t<=b+s*1e-9;t+=s)o.push(+t.toPrecision(12));return o}
+const short=t=>Math.abs(t)>=1e5?t.toLocaleString('en-US',{notation:'compact'}):(''+(+t.toPrecision(6))).replace('-','−');
+/* line and point chart: {x:[a,b], y:[a,b], xl, yl, h, series:[{name,color,pts,dash,dots,area}], marks:[{x|y,label}], fx, fy} */
+function chart(id,o){const el=$(id),W=Math.max(320,Math.min(900,el.clientWidth||640)),H=o.h||270,L=58,R=16,TT=26,B=42,X=v=>L+(v-o.x[0])/(o.x[1]-o.x[0])*(W-L-R),Y=v=>H-B-(v-o.y[0])/(o.y[1]-o.y[0])*(H-B-TT),cl=v=>Math.max(o.y[0],Math.min(o.y[1],v));
+const fx=o.fx||short,fy=o.fy||short;let s='';
+for(const t of(o.yt||ticks(...o.y)))s+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="var(--grid)"/><text x="${L-8}" y="${Y(t)+4}" text-anchor="end">${fy(t)}</text>`;
+for(const t of(o.xt||ticks(...o.x,W<500?4:7)))s+=`<text x="${X(t)}" y="${H-B+18}" text-anchor="middle">${fx(t)}</text>`;
+s+=`<line x1="${L}" x2="${W-R}" y1="${H-B}" y2="${H-B}" stroke="var(--grey)"/><text x="${(L+W-R)/2}" y="${H-6}" text-anchor="middle">${o.xl||''}</text><text x="${L-46}" y="14">${o.yl||''}</text>`;
+for(const m of o.marks||[]){if('x' in m&&m.x>=o.x[0]&&m.x<=o.x[1]){const e=X(m.x)>W*.7;s+=`<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${TT}" y2="${H-B}" stroke="var(--grey)" stroke-dasharray="3 3"/><text class="i" x="${X(m.x)+(e?-5:5)}" y="${TT+10}" text-anchor="${e?'end':'start'}">${m.label||''}</text>`}
+if('y' in m&&m.y>=o.y[0]&&m.y<=o.y[1])s+=`<line x1="${L}" x2="${W-R}" y1="${Y(m.y)}" y2="${Y(m.y)}" stroke="var(--grey)" stroke-dasharray="3 3"/><text class="i" x="${W-R}" y="${Y(m.y)-5}" text-anchor="end">${m.label||''}</text>`}
+for(const q of o.series){const p=q.pts.filter(a=>Number.isFinite(a[1]));if(q.dots)for(const a of p)s+=`<circle cx="${X(a[0]).toFixed(1)}" cy="${Y(cl(a[1])).toFixed(1)}" r="${q.r||4}" fill="${q.color}" stroke="var(--panel)" stroke-width="1.5"${a[2]?`><title>${a[2]}</title></circle>`:'/>'}`;
+if(!q.dots||q.line)s+=`<path d="${p.map((a,i)=>(i?'L':'M')+X(a[0]).toFixed(1)+' '+Y(cl(a[1])).toFixed(1)).join('')}" fill="none" stroke="${q.color}" stroke-width="2"${q.dash?' stroke-dasharray="6 4"':''}/>`}
+el.className='wrap';el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt||o.yl||''}">${s}<line class="h" y1="${TT}" y2="${H-B}" stroke="var(--grey)" visibility="hidden"/></svg><div class="tip"></div>`;
+const L0=o.series.filter(q=>!q.dots||q.line);if(!L0.length)return;const v=el.firstChild,h=v.querySelector('.h'),tip=el.lastChild;
+v.onpointermove=e=>{const b=v.getBoundingClientRect(),x=o.x[0]+((e.clientX-b.left)*W/b.width-L)/(W-L-R)*(o.x[1]-o.x[0]);if(x<o.x[0]||x>o.x[1]){v.onpointerleave();return}const nr=q=>q.pts.reduce((a,c)=>Math.abs(c[0]-x)<Math.abs(a[0]-x)?c:a),a=nr(L0[0]);h.setAttribute('x1',X(a[0]));h.setAttribute('x2',X(a[0]));h.setAttribute('visibility','visible');tip.innerHTML=(o.xn||'')+' '+fx(a[0])+L0.map(q=>`<br>${q.name}: ${(o.ft||fy)(nr(q)[1])}`).join('');tip.style.display='block';const px=X(a[0])*b.width/W;tip.style.left=Math.max(0,Math.min(b.width-tip.offsetWidth,px+10))+'px';tip.style.top='26px'};
+v.onpointerleave=()=>{h.setAttribute('visibility','hidden');tip.style.display='none'}}
+const key=(id,k)=>{$(id).className='key';$(id).innerHTML=k.map(([c,t,b])=>`<span><i${b?' class="b"':''} style="background:${c}"></i>${t}</span>`).join('')};
+const stats=(id,s)=>{$(id).className='stats';$(id).innerHTML=s.map(([v,t])=>`<div><b>${v}</b><span>${t}</span></div>`).join('')};
+/* field map: cell(r,c) gives null or {t:text, a:strength 0..1, color, b:border, title} */
+function field(id,R,C,cell,click,max=460){const w=44,el=$(id);let s='';for(let r=0;r<R;r++)for(let c=0;c<C;c++){const q=cell(r,c);const at=`x="${c*w+1.5}" y="${r*w+1.5}" width="${w-3}" height="${w-3}" rx="3"`;
+if(!q){s+=`<g data-r="${r}" data-c="${c}"><rect ${at} fill="transparent" stroke="var(--line)" stroke-dasharray="3 3"/></g>`;continue}
+s+=`<g data-r="${r}" data-c="${c}"><rect ${at} fill="var(--cell)"/>${q.a?`<rect ${at} fill="${q.color||'var(--s1)'}" opacity="${Math.min(1,q.a).toFixed(3)}"/>`:''}${q.b?`<rect ${at} fill="none" stroke="${q.b}" stroke-width="3"/>`:''}<text class="m i" x="${c*w+w/2}" y="${r*w+w/2}" style="font-size:${(''+(q.t??'')).length>2?12:15}px${q.ink?';fill:'+q.ink:''}">${q.t??''}</text>${q.title?`<title>${q.title}</title>`:''}</g>`}
+el.innerHTML=`<svg viewBox="0 0 ${C*w} ${R*w}" style="max-width:${Math.min(max,C*w)}px${click?';cursor:pointer':''}" role="img" aria-label="Field layout">${s}</svg>`;if(click)el.firstChild.onclick=e=>{const g=e.target.closest('g');if(g)click(+g.dataset.r,+g.dataset.c)}}
+let bars=(id,rows,o={})=>{const el=$(id),W=Math.max(320,Math.min(900,el.clientWidth||640)),h=30,L=o.left||150,R=64,m=o.max||Math.max(...rows.map(r=>r[1]).filter(Number.isFinite)),H=rows.length*h+6;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.alt||'Bar chart'}">`+rows.map(([n,v,c],i)=>{const b=Number.isFinite(v)?Math.max(0,Math.min(1,v/m))*(W-L-R):0,rx=o.ref!=null?o.ref/m*(W-L-R):-1,tx=rx>=b-1&&rx<b+44?rx+6:b+6;return`<text class="i" x="${L-8}" y="${i*h+20}" text-anchor="end">${n}</text><rect x="${L}" y="${i*h+7}" width="${b.toFixed(1)}" height="18" rx="3" fill="${c||'var(--s1)'}"><title>${n}: ${(o.f||fmt)(v)}</title></rect><text class="i" x="${L+tx}" y="${i*h+20}">${(o.f||fmt)(v)}</text>`}).join('')+(o.ref!=null?`<line x1="${L+o.ref/m*(W-L-R)}" x2="${L+o.ref/m*(W-L-R)}" y1="2" y2="${H-2}" stroke="var(--ink)" stroke-dasharray="3 3"/>`:'')+'</svg>'};
+const live=(ids,f)=>{ids.forEach(i=>$(i).oninput=f);window.addEventListener('resize',f);f()};
+const A=(()=>{const M={};
+Object.assign(M,(()=>{
+// Finite fields GF(q) for q = p^k. Elements are the numbers 0 ... q-1; their digits in base p are
+// the coefficients of a polynomial, lowest power first.
+
+/** Prime and exponent of q, or null if q is not a prime power. */
+function primePower(q) {
+  if (!Number.isInteger(q) || q < 2) return null;
+  let p = 2;
+  while (q % p) p++;
+  let k = 0;
+  for (let r = q; r > 1; r /= p) {
+    if (r % p) return null;
+    k++;
+  }
+  return { p, k };
+}
+
+const digits = (x, p, k) =>
+  Array.from({ length: k }, () => {
+    const d = x % p;
+    x = (x - d) / p;
+    return d;
+  });
+const number = (d, p) => d.reduceRight((s, v) => s * p + v, 0);
+
+/** Product of two polynomials modulo a monic polynomial, given without its leading 1. */
+function times(a, b, modulus, p) {
+  const k = modulus.length;
+  const out = new Array(2 * k - 1).fill(0);
+  a.forEach((x, i) => b.forEach((y, j) => (out[i + j] = (out[i + j] + x * y) % p)));
+  for (let i = out.length - 1; i >= k; i--) {
+    const c = out[i];
+    for (let j = 0; j < k; j++) out[i - k + j] = (((out[i - k + j] - c * modulus[j]) % p) + p) % p;
+  }
+  return out.slice(0, k);
+}
+
+/** Addition and multiplication tables of GF(q). */
+function galoisField(q) {
+  const pk = primePower(q);
+  if (!pk) throw new Error(`there is no field with ${q} elements`);
+  const { p, k } = pk;
+  const D = Array.from({ length: q }, (_, x) => digits(x, p, k));
+  const add = D.map((a) =>
+    D.map((b) =>
+      number(
+        a.map((x, i) => (x + b[i]) % p),
+        p,
+      ),
+    ),
+  );
+  // Take the first monic polynomial of degree k for which every element has an inverse.
+  for (let m = 0; m < q; m++) {
+    const mul = D.map((a) => D.map((b) => number(times(a, b, digits(m, p, k), p), p)));
+    if (mul.slice(1).every((row) => row.includes(1))) return { q, p, k, add, mul };
+  }
+  throw new Error("unreachable: an irreducible polynomial always exists");
+}
+return{primePower,galoisField}})());
+Object.assign(M,(()=>{
+// Orthogonal Latin squares, Hadamard matrices and Steiner triple systems, each with a check.
+const {galoisField, primePower}=M;
+
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+const table = (n, f) => range(n).map((i) => range(n).map((j) => f(i, j)));
+
+/** q - 1 mutually orthogonal Latin squares over GF(q): L_a(i, j) = a i + j. The maximum. */
+function fieldSquares(q) {
+  const { add, mul } = galoisField(q);
+  return range(q - 1).map((a) => table(q, (i, j) => add[mul[a + 1][i]][j]));
+}
+
+/** MacNeish: squares of orders m and n give squares of order m n. */
+function product(A, B) {
+  const [m, n] = [A[0].length, B[0].length];
+  return range(Math.min(A.length, B.length)).map((k) =>
+    table(m * n, (i, j) => A[k][(i / n) | 0][(j / n) | 0] * n + B[k][i % n][j % n]),
+  );
+}
+
+/**
+ * Two orthogonal squares of order 10, which Euler thought impossible. Parker's idea: numbers
+ * modulo 7 and three extra symbols. A small table of differences is found by search, then turned
+ * around seven times.
+ */
+function squaresOfOrder10() {
+  const pairs = [
+    [0, 1],
+    [0, 2],
+    [0, 3],
+    [1, 2],
+    [1, 3],
+    [2, 3],
+  ];
+  const used = pairs.map(() => new Set());
+  const columns = [];
+  const fill = (c) => {
+    if (c === 12) return true;
+    const blank = c % 4;
+    const rows = range(4).filter((r) => r !== blank);
+    for (let a = 1; a < 7; a++)
+      for (let b = 1; b < 7; b++) {
+        if (a === b) continue;
+        const v = [null, null, null, null];
+        [v[rows[0]], v[rows[1]], v[rows[2]]] = [0, a, b];
+        const d = pairs.map(([x, y]) =>
+          v[x] === null || v[y] === null ? null : (v[x] - v[y] + 7) % 7,
+        );
+        if (d.some((x, i) => x !== null && used[i].has(x))) continue;
+        d.forEach((x, i) => x !== null && used[i].add(x));
+        columns.push(v);
+        if (fill(c + 1)) return true;
+        columns.pop();
+        d.forEach((x, i) => x !== null && used[i].delete(x));
+      }
+    return false;
+  };
+  if (!fill(0)) throw new Error("unreachable: the search always succeeds");
+  const runs = [];
+  const seen = [0, 0, 0, 0];
+  for (const v of [[0, 0, 0, 0], ...columns]) {
+    const extra = v.map((x, r) => (x === null ? 7 + seen[r]++ : 0));
+    for (let g = 0; g < 7; g++) runs.push(v.map((x, r) => (x === null ? extra[r] : (x + g) % 7)));
+  }
+  for (const [i, j] of range(9).map((x) => [(x / 3) | 0, x % 3]))
+    runs.push([7 + i, 7 + j, 7 + ((i + j) % 3), 7 + ((2 * i + j) % 3)]);
+  const A = table(10, () => null);
+  const B = table(10, () => null);
+  for (const [i, j, a, b] of runs) {
+    A[i][j] = a;
+    B[i][j] = b;
+  }
+  return [A, B];
+}
+
+/** As many orthogonal squares as this package can build for order n. */
+function squares(n) {
+  if (n === 10) return squaresOfOrder10();
+  if (primePower(n)) return fieldSquares(n);
+  let rest = n;
+  let out = null;
+  for (let p = 2; rest > 1; p++) {
+    let q = 1;
+    while (rest % p === 0) {
+      q *= p;
+      rest /= p;
+    }
+    if (q > 1) out = out ? product(out, fieldSquares(q)) : fieldSquares(q);
+  }
+  return out;
+}
+
+const isLatin = (L) => {
+  const n = L.length;
+  const full = (x) => new Set(x).size === n && x.every((v) => v >= 0 && v < n);
+  return L.every(full) && range(n).every((j) => full(L.map((r) => r[j])));
+};
+
+/** How often each pair (A, B) occurs. Orthogonal means: every pair exactly once. */
+function pairCounts(A, B) {
+  const n = A.length;
+  const C = table(n, () => 0);
+  A.forEach((row, i) => row.forEach((a, j) => C[a][B[i][j]]++));
+  return C;
+}
+const areOrthogonal = (A, B) => pairCounts(A, B).every((r) => r.every((x) => x === 1));
+
+/** All Latin squares of order n whose first row and column are 0, 1, ..., n-1. */
+function* reducedSquares(n) {
+  const L = table(n, (i, j) => (i === 0 ? j : j === 0 ? i : -1));
+  const row = range(n).map((i) => (i === 0 ? (1 << n) - 1 : 1 << i));
+  const col = range(n).map((j) => (j === 0 ? (1 << n) - 1 : 1 << j));
+  function* go(c) {
+    if (c === n * n) {
+      yield L.map((r) => r.slice());
+      return;
+    }
+    const i = (c / n) | 0;
+    const j = c % n;
+    if (i === 0 || j === 0) {
+      yield* go(c + 1);
+      return;
+    }
+    for (let v = 0; v < n; v++) {
+      const b = 1 << v;
+      if (row[i] & b || col[j] & b) continue;
+      L[i][j] = v;
+      row[i] |= b;
+      col[j] |= b;
+      yield* go(c + 1);
+      row[i] ^= b;
+      col[j] ^= b;
+    }
+    L[i][j] = -1;
+  }
+  yield* go(0);
+}
+
+/** Transversals: n cells in different rows and columns with different symbols. */
+function transversals(L) {
+  const n = L.length;
+  const out = [];
+  const pick = [];
+  const go = (i, cols, syms) => {
+    if (i === n) {
+      out.push(pick.slice());
+      return;
+    }
+    for (let j = 0; j < n; j++) {
+      if (cols & (1 << j) || syms & (1 << L[i][j])) continue;
+      pick.push(j);
+      go(i + 1, cols | (1 << j), syms | (1 << L[i][j]));
+      pick.pop();
+    }
+  };
+  go(0, 0, 0);
+  return out;
+}
+
+/** A square orthogonal to L, or null. It exists if n transversals cover all cells. */
+function mate(L) {
+  const n = L.length;
+  const T = transversals(L);
+  const start = range(n).map((j) => T.filter((t) => t[0] === j));
+  const used = range(n).map(() => 0);
+  const M = table(n, () => -1);
+  const go = (k) => {
+    if (k === n) return true;
+    for (const t of start[k]) {
+      if (t.some((j, i) => used[i] & (1 << j))) continue;
+      t.forEach((j, i) => {
+        used[i] |= 1 << j;
+        M[i][j] = k;
+      });
+      if (go(k + 1)) return true;
+      t.forEach((j, i) => (used[i] ^= 1 << j));
+    }
+    return false;
+  };
+  return go(0) ? M : null;
+}
+
+/** Hadamard matrix of order n with entries +1 and -1 (Sylvester, Paley), or null. */
+function hadamard(n) {
+  if (n === 1) return [[1]];
+  if (n === 2)
+    return [
+      [1, 1],
+      [1, -1],
+    ];
+  if (n % 4) return null;
+  const chi = (q) => {
+    const { add, mul } = galoisField(q);
+    const squaresSet = new Set(range(q - 1).map((x) => mul[x + 1][x + 1]));
+    const minus = range(q).map((x) => add[x].indexOf(0));
+    return table(q, (i, j) => (i === j ? 0 : squaresSet.has(add[i][minus[j]]) ? 1 : -1));
+  };
+  if (primePower(n - 1) && (n - 1) % 4 === 3) {
+    const Q = chi(n - 1);
+    return table(n, (i, j) => (i === 0 ? 1 : j === 0 ? -1 : i === j ? 1 : Q[i - 1][j - 1]));
+  }
+  const q = n / 2 - 1;
+  if (primePower(q) && q % 4 === 1) {
+    const Q = chi(q);
+    const C = table(q + 1, (i, j) => (i === j ? 0 : i === 0 || j === 0 ? 1 : Q[i - 1][j - 1]));
+    const small = (x, d) =>
+      d
+        ? [
+            [1, -1],
+            [-1, -1],
+          ]
+        : [
+            [x, x],
+            [x, -x],
+          ];
+    return table(n, (i, j) => {
+      const [a, b] = [(i / 2) | 0, (j / 2) | 0];
+      return small(C[a][b], a === b)[i % 2][j % 2];
+    });
+  }
+  const half = hadamard(n / 2);
+  return (
+    half && table(n, (i, j) => half[i % (n / 2)][j % (n / 2)] * (i >= n / 2 && j >= n / 2 ? -1 : 1))
+  );
+}
+const isHadamard = (H) =>
+  H.every((a, i) =>
+    H.every((b, j) => a.reduce((s, x, k) => s + x * b[k], 0) === (i === j ? H.length : 0)),
+  );
+
+/** Steiner triple system on v points: every pair of points lies in exactly one triple. */
+function steiner(v) {
+  if (v < 3 || (v % 6 !== 1 && v % 6 !== 3)) return null;
+  const out = [];
+  if (v % 6 === 3) {
+    // Bose: points (x, l) with x modulo m = v / 3 and level l = 0, 1, 2
+    const m = v / 3;
+    const op = (x, y) => (((x + y) * (m + 1)) / 2) % m;
+    const id = (x, l) => x + m * (l % 3);
+    for (let x = 0; x < m; x++) out.push([id(x, 0), id(x, 1), id(x, 2)]);
+    for (let l = 0; l < 3; l++)
+      for (let x = 0; x < m; x++)
+        for (let y = x + 1; y < m; y++) out.push([id(x, l), id(y, l), id(op(x, y), l + 1)]);
+    return out;
+  }
+  // Skolem: v = 6 t + 1, one extra point
+  const t = (v - 1) / 6;
+  const m = 2 * t;
+  const op = (x, y) => {
+    const s = (x + y) % m;
+    return s % 2 ? (s - 1) / 2 + t : s / 2;
+  };
+  const id = (x, l) => x + m * (l % 3);
+  for (let x = 0; x < t; x++) out.push([id(x, 0), id(x, 1), id(x, 2)]);
+  for (let l = 0; l < 3; l++) {
+    for (let x = 0; x < t; x++) out.push([v - 1, id(x + t, l), id(x, l + 1)]);
+    for (let x = 0; x < m; x++)
+      for (let y = x + 1; y < m; y++) out.push([id(x, l), id(y, l), id(op(x, y), l + 1)]);
+  }
+  return out;
+}
+function isSteiner(triples, v) {
+  const C = table(v, () => 0);
+  for (const t of triples) for (const a of t) for (const b of t) if (a !== b) C[a][b]++;
+  return C.every((r, i) => r.every((x, j) => x === (i === j ? 0 : 1)));
+}
+return{fieldSquares,product,squaresOfOrder10,squares,isLatin,pairCounts,areOrthogonal,reducedSquares,transversals,mate,hadamard,isHadamard,steiner,isSteiner}})());
+Object.assign(M,(()=>{
+// Palettes in OKLCH, a colour space in which equal steps look about equally large.
+
+/** Lightness 0..1, chroma, hue in degrees -> '#rrggbb', with the chroma lowered until it fits. */
+function oklch(L, C, h) {
+  const lin = ([l, a, b]) => {
+    const [x, y, z] = [
+      l + 0.3963377774 * a + 0.2158037573 * b,
+      l - 0.1055613458 * a - 0.0638541728 * b,
+      l - 0.0894841775 * a - 1.291485548 * b,
+    ].map((v) => v ** 3);
+    return [
+      4.0767416621 * x - 3.3077115913 * y + 0.2309699292 * z,
+      -1.2684380046 * x + 2.6097574011 * y - 0.3413193965 * z,
+      -0.0041960863 * x - 0.7034186147 * y + 1.707614701 * z,
+    ];
+  };
+  const t = (h * Math.PI) / 180;
+  let c = C;
+  let rgb = lin([L, c * Math.cos(t), c * Math.sin(t)]);
+  while (c > 0.001 && rgb.some((v) => v < -0.0005 || v > 1.0005)) {
+    c *= 0.95;
+    rgb = lin([L, c * Math.cos(t), c * Math.sin(t)]);
+  }
+  const hex = (v) => {
+    const x = Math.min(1, Math.max(0, v));
+    const s = x <= 0.0031308 ? 12.92 * x : 1.055 * x ** (1 / 2.4) - 0.055;
+    return Math.round(255 * s)
+      .toString(16)
+      .padStart(2, "0");
+  };
+  return "#" + rgb.map(hex).join("");
+}
+
+/** OKLab coordinates of '#rrggbb'. */
+function oklab(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const [l, m, s] = [
+    0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b,
+    0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b,
+    0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b,
+  ].map(Math.cbrt);
+  return [
+    0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+  ];
+}
+
+/** Smallest distance between two colours of a palette, times 100. Above about 10 is easy to see. */
+function closest(palette) {
+  const P = palette.map(oklab);
+  let best = Infinity;
+  P.forEach((a, i) =>
+    P.slice(i + 1).forEach(
+      (b) => (best = Math.min(best, 100 * Math.hypot(...a.map((x, k) => x - b[k])))),
+    ),
+  );
+  return best;
+}
+
+const PALETTES = {
+  meadow: { paper: "#f6f3ea", ink: "#22302b", from: 20, to: 380, light: [0.5, 0.8], chroma: 0.13 },
+  clay: { paper: "#f7efe6", ink: "#33231c", from: -30, to: 110, light: [0.38, 0.82], chroma: 0.13 },
+  lagoon: {
+    paper: "#eef4f4",
+    ink: "#12262e",
+    from: 130,
+    to: 300,
+    light: [0.38, 0.84],
+    chroma: 0.12,
+  },
+  night: { paper: "#14161d", ink: "#e9e6dc", from: 0, to: 360, light: [0.6, 0.88], chroma: 0.13 },
+};
+
+/** n colours: hues spread over the range of the palette, lightness in two or three steps. */
+function colours(name, n) {
+  const p = PALETTES[name];
+  if (!p) throw new Error(`unknown palette ${name}`);
+  const [low, high] = p.light;
+  const steps = n > 5 ? 3 : 2;
+  return Array.from({ length: n }, (_, i) =>
+    oklch(
+      low + ((high - low) * (i % steps)) / (steps - 1),
+      p.chroma,
+      p.from + ((p.to - p.from) * i) / (p.to - p.from === 360 ? n : Math.max(1, n - 1)),
+    ),
+  );
+}
+return{oklch,oklab,closest,PALETTES,colours}})());
+Object.assign(M,(()=>{
+// Pictures as SVG text. Every picture contains the numbers it was made from.
+const {colours, PALETTES}=M;
+const {areOrthogonal, isHadamard, isLatin, isSteiner}=M;
+
+const f = (x) => String(+x.toFixed(2));
+const range = (n) => Array.from({ length: n }, (_, i) => i);
+
+/** Small repeatable random numbers. */
+function random(seed) {
+  let s = seed | 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffled(n, u) {
+  const a = range(n);
+  for (let i = n - 1; i > 0; i--) {
+    const j = Math.floor(u() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Same design, other picture: rows, columns and the symbols of every square in random order. */
+function shuffleSquares(squares, seed) {
+  const n = squares[0].length;
+  const u = random(seed);
+  const [r, c] = [shuffled(n, u), shuffled(n, u)];
+  return squares.map((L) => {
+    const s = shuffled(n, u);
+    return range(n).map((i) => range(n).map((j) => s[L[r[i]][c[j]]]));
+  });
+}
+
+// Thirteen shapes in a circle of radius 1. None looks the same after a turn, so the turn is visible.
+const SHAPES = [
+  ["half moon", "M-1 0A1 1 0 0 1 1 0Z"],
+  ["drop", "M0 -1C.75 -.2 .7 .95 0 .95S-.75 -.2 0 -1Z"],
+  ["wedge", "M0 .9L-.55 -.75A.95 .95 0 0 1 .55 -.75Z"],
+  ["arrow", "M0 -.95L.8 .1H.3V.9H-.3V.1H-.8Z"],
+  ["crescent", "M-.8 -.55A.97 .97 0 1 0 .8 -.55A.85 .85 0 0 1 -.8 -.55Z"],
+  ["quarter", "M-.7 .7V-.7A1.4 1.4 0 0 1 .7 .7Z"],
+  ["chevron", "M-.85 .1L0 -.8L.85 .1V.8L0 -.1L-.85 .8Z"],
+  ["house", "M-.65 .8V-.1L0 -.9L.65 -.1V.8Z"],
+  ["step", "M-.8 .8V-.8H-.25V-.25H.3V.3H.8V.8Z"],
+  ["leaf", "M-.75 .75C-.9 -.4 -.2 -.95 .8 -.8C.95 .2 .4 .9 -.75 .75Z"],
+  ["bridge", "M-.9 .7V-.1A.9 .8 0 0 1 .9 -.1V.7H.4V0A.4 .45 0 0 0 -.4 0V.7Z"],
+  ["comb", "M-.8 -.8H.8V.8H.45V-.15H.18V.8H-.18V-.15H-.45V.8H-.8Z"],
+  ["shield", "M-.75 -.8H.75V0C.75 .6 .3 .85 0 .95C-.3 .85 -.75 .6 -.75 0Z"],
+];
+
+/** Same matrix up to order and signs of rows and columns. */
+function shuffleHadamard(H, seed) {
+  const u = random(seed);
+  const n = H.length;
+  const [r, c] = [shuffled(n, u), shuffled(n, u)];
+  const [a, b] = [
+    range(n).map(() => (u() < 0.5 ? 1 : -1)),
+    range(n).map(() => (u() < 0.5 ? 1 : -1)),
+  ];
+  return range(n).map((i) => range(n).map((j) => a[i] * b[j] * H[r[i]][c[j]]));
+}
+
+/** Same triple system with renamed points. */
+function shuffleTriples(triples, v, seed) {
+  const s = shuffled(v, random(seed));
+  return triples.map((t) => t.map((x) => s[x]));
+}
+
+const LAYERS = ["colour", "shape", "turn", "ground"];
+
+const wrap = (w, h, title, data, body, paper) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${f(w)} ${f(h)}" role="img" aria-label="${title}"><title>${title}</title><metadata>${JSON.stringify(data)}</metadata>${paper ? `<rect width="${f(w)}" height="${f(h)}" fill="${paper}"/>` : ""}${body}</svg>\n`;
+
+/**
+ * A quilt of n x n tiles. The first square chooses the colour, the second the shape, the third the
+ * turn and the fourth the shade of the ground. Fewer squares use fewer layers.
+ * style: 'quilt' (filled) or 'plotter' (outlines only, one colour per pen).
+ */
+function quilt(squares, { palette = "meadow", style = "quilt", margin = 0.6 } = {}) {
+  const n = squares[0].length;
+  const [A, B, C, D] = squares;
+  if (n > SHAPES.length) throw new Error(`a quilt has at most ${SHAPES.length} different shapes`);
+  const line = style === "plotter";
+  const { paper, ink } = line ? { paper: null, ink: "#222222" } : PALETTES[palette];
+  const col = colours(palette, n);
+  const s = 40;
+  let body = "";
+  for (let i = 0; i < n; i++)
+    for (let j = 0; j < n; j++) {
+      const [x, y] = [(j + margin) * s, (i + margin) * s];
+      const c = col[A[i][j]];
+      const turn = C ? (360 * C[i][j]) / n : 0;
+      const shade = D ? D[i][j] / (n - 1) : 0;
+      if (line) {
+        const gaps = D ? D[i][j] : 0;
+        for (let k = 0; k < gaps; k++) {
+          const p = (s * (k + 1)) / (gaps + 1);
+          body += `<path d="M${f(x + 1.5)} ${f(y + p)}h2.6" stroke="${ink}" stroke-width=".4"/>`;
+        }
+        body += `<rect x="${f(x + 1)}" y="${f(y + 1)}" width="${s - 2}" height="${s - 2}" fill="none" stroke="${ink}" stroke-width=".4"/>`;
+      } else {
+        body += `<rect x="${f(x + 0.6)}" y="${f(y + 0.6)}" width="${s - 1.2}" height="${s - 1.2}" rx="2" fill="${ink}" fill-opacity="${f(0.04 + 0.5 * shade)}"/>`;
+      }
+      const paint = line ? `fill="none" stroke="${c}" stroke-width=".06"` : `fill="${c}"`;
+      body += `<path transform="translate(${f(x + s / 2)} ${f(y + s / 2)}) rotate(${f(turn)}) scale(${f(s * 0.36)})" d="${SHAPES[B ? B[i][j] : 0][1]}" ${paint}/>`;
+    }
+  const size = (n + 2 * margin) * s;
+  const data = { design: "orthogonal Latin squares", order: n, squares: squares.slice(0, 4) };
+  return wrap(size, size, `Quilt of order ${n}`, data, body, paper);
+}
+
+/** A weaving: warp threads go over or under the weft where the Hadamard matrix is +1 or -1. */
+function weaving(H, { palette = "meadow" } = {}) {
+  const n = H.length;
+  const { paper, ink } = PALETTES[palette];
+  const col = colours(palette, n);
+  const s = 20;
+  const m = 12;
+  const w = s * 0.82;
+  let body = `<g fill="${ink}" fill-opacity=".85">`;
+  for (let i = 0; i < n; i++)
+    body += `<rect x="${m - 6}" y="${f(m + i * s + (s - w) / 2)}" width="${n * s + 12}" height="${f(w)}" rx="2"/>`;
+  body += "</g>";
+  for (let j = 0; j < n; j++) {
+    let start = -1;
+    for (let i = 0; i <= n; i++) {
+      const up = i < n && H[i][j] === 1;
+      if (up && start < 0) start = i;
+      if (!up && start >= 0) {
+        const y = m + start * s + (start ? (s - w) / 4 : -6);
+        const end = m + i * s - (i < n ? (s - w) / 4 : -6);
+        body += `<rect x="${f(m + j * s + (s - w) / 2)}" y="${f(y)}" width="${f(w)}" height="${f(end - y)}" rx="3" fill="${col[j]}"/>`;
+        start = -1;
+      }
+    }
+  }
+  const size = n * s + 2 * m;
+  const data = { design: "Hadamard matrix", order: n, matrix: H };
+  return wrap(size, size, `Weaving of order ${n}`, data, body, paper);
+}
+
+/** A rose window: v points on a circle, one curved triangle for every triple. */
+function window_(triples, v, { palette = "meadow" } = {}) {
+  const { paper, ink } = PALETTES[palette];
+  const kinds = new Map();
+  const at = (k, r = 180) => {
+    const a = (2 * Math.PI * k) / v - Math.PI / 2;
+    return [200 + r * Math.cos(a), 200 + r * Math.sin(a)];
+  };
+  const kind = (t) => {
+    const s = t.slice().sort((a, b) => a - b);
+    const g = [s[1] - s[0], s[2] - s[1], v - s[2] + s[0]];
+    const k = g.indexOf(Math.min(...g));
+    return [g[k], g[(k + 1) % 3], g[(k + 2) % 3]].join("-");
+  };
+  triples.forEach((t) => kinds.set(kind(t), 0));
+  [...kinds.keys()].sort().forEach((k, i) => kinds.set(k, i));
+  const col = colours(palette, kinds.size);
+  const order = triples
+    .map((t) => {
+      const [p, q, r] = t.map((k) => at(k));
+      const area = Math.abs((q[0] - p[0]) * (r[1] - p[1]) - (r[0] - p[0]) * (q[1] - p[1]));
+      return [area, t];
+    })
+    .sort((a, b) => b[0] - a[0]);
+  let body = "";
+  for (const [, t] of order) {
+    const s = t.slice().sort((a, b) => a - b);
+    const p = s.map((k) => at(k));
+    const mid = [0, 1].map((k) => (p[0][k] + p[1][k] + p[2][k]) / 3);
+    const bend = (a, b) =>
+      [0, 1].map((k) => (a[k] + b[k]) / 2 + 0.25 * (mid[k] - (a[k] + b[k]) / 2));
+    const q = [0, 1, 2].map((k) => bend(p[k], p[(k + 1) % 3]));
+    const d = p
+      .map(
+        (a, k) =>
+          `${k ? "" : `M${a.map(f).join(" ")}`}Q${q[k].map(f).join(" ")} ${p[(k + 1) % 3].map(f).join(" ")}`,
+      )
+      .join("");
+    body += `<path d="${d}Z" fill="${col[kinds.get(kind(t))]}" fill-opacity=".34" stroke="${ink}" stroke-width=".7" stroke-linejoin="round"/>`;
+  }
+  body += `<circle cx="200" cy="200" r="180" fill="none" stroke="${ink}" stroke-width="1.5"/>`;
+  for (let k = 0; k < v; k++) {
+    const [x, y] = at(k);
+    body += `<circle cx="${f(x)}" cy="${f(y)}" r="5" fill="${ink}"/>`;
+  }
+  const data = { design: "Steiner triple system", points: v, triples };
+  return wrap(400, 400, `Rose window with ${v} points`, data, body, paper);
+}
+
+/** Read the numbers back from a picture and check them. Works on the SVG text alone. */
+function verify(svg) {
+  const m = svg.match(/<metadata>(.*?)<\/metadata>/s);
+  if (!m) return { ok: false, text: "This picture carries no numbers." };
+  const d = JSON.parse(m[1]);
+  if (d.squares) {
+    const S = d.squares;
+    const latin = S.every(isLatin);
+    let pairs = 0;
+    let good = 0;
+    S.forEach((A, i) =>
+      S.slice(i + 1).forEach((B) => {
+        pairs++;
+        if (latin && areOrthogonal(A, B)) good++;
+      }),
+    );
+    const n = d.order;
+    return {
+      ok: latin && good === pairs,
+      text: latin
+        ? `${S.length} Latin squares of order ${n}; ${good} of ${pairs} pairs of layers are orthogonal, each with all ${n * n} combinations exactly once.`
+        : "A layer is not a Latin square: something appears twice in a row or column.",
+    };
+  }
+  if (d.matrix) {
+    const ok = isHadamard(d.matrix);
+    return {
+      ok,
+      text: `Any two of the ${d.order} threads ${ok ? "" : "do not "}agree in exactly half of the crossings.`,
+    };
+  }
+  const ok = isSteiner(d.triples, d.points);
+  return {
+    ok,
+    text: `Each of the ${(d.points * (d.points - 1)) / 2} pairs of points ${ok ? "lies" : "does not lie"} in exactly one of the ${d.triples.length} triangles.`,
+  };
+}
+return{random,shuffled,shuffleSquares,SHAPES,shuffleHadamard,shuffleTriples,LAYERS,quilt,weaving,window_,verify}})());
+return M})();
+const SIZES={q:[3,4,5,7,8,9,10,11,12,13],p:[3,4,5,7,8,9,10,11,12,13],w:[4,8,12,16,20,24,28,32],s:[7,9,13,15,19,21,25]},DEF={q:7,p:5,w:16,s:13};let seed=3,S=null,W=null,pic='',sel=null;
+function sizes(){const k=$('kind').value;$('n').innerHTML=SIZES[k].map(n=>`<option${n===DEF[k]?' selected':''}>${n}</option>`).join('');$('lab').style.display=k==='q'||k==='p'?'':'none'}
+function make(){const k=$('kind').value,n=val('n'),palette=$('pal').value;if(k==='w')pic=A.weaving(A.shuffleHadamard(A.hadamard(n),seed),{palette});else if(k==='s')pic=A.window_(A.shuffleTriples(A.steiner(n),n,seed*(seed>3)||0).map(t=>t),n,{palette});else{S=A.shuffleSquares(A.squares(n),seed).slice(0,val('lay'));W=structuredClone(S);pic=A.quilt(S,{palette,style:k==='p'?'plotter':'quilt'});sel=null;layers();check()}
+if(k==='s'&&seed===3)pic=A.window_(A.steiner(n),n,{palette});$('pic').innerHTML=pic;if(k==='p')$('pic').firstChild.style.background='#fff';const v=A.verify(pic);$('ver').textContent=(v.ok?'Checked: ':'Wrong: ')+v.text+((k==='q'||k==='p')&&S.length<4&&val('lay')>S.length?` For size ${n} only ${S.length} such squares are built in.`:'')}
+function layers(){const o=A.LAYERS.slice(0,S.length).map((l,i)=>`<option value="${i}">${l}</option>`).join(''),a=$('a').value,b=$('b').value;$('a').innerHTML=o;$('b').innerHTML=o;$('a').value=a!==''&&+a<S.length?a:0;$('b').value=b!==''&&+b<S.length&&b!==$('a').value?b:1}
+function check(){const n=W[0].length,i=val('a'),j=val('b'),pal=$('pal').value;$('mini').innerHTML=A.quilt(W,{palette:pal,margin:.1});const sv=$('mini').firstChild,s=40;if(sel){const r=document.createElementNS('http://www.w3.org/2000/svg','rect');for(const[k,v]of Object.entries({x:(sel[1]+.1)*s+1,y:(sel[0]+.1)*s+1,width:s-2,height:s-2,fill:'none',stroke:'#e0601f','stroke-width':3}))r.setAttribute(k,v);sv.append(r)}
+sv.onclick=e=>{const b=sv.getBoundingClientRect(),z=(n+.2)*s/b.width,c=Math.floor((e.clientX-b.left)*z/s-.1),r=Math.floor((e.clientY-b.top)*z/s-.1);if(r<0||c<0||r>=n||c>=n)return;if(!sel){sel=[r,c]}else{const L=W[0];[L[r][c],L[sel[0]][sel[1]]]=[L[sel[0]][sel[1]],L[r][c]];sel=null}check()};
+$('th').textContent=`${A.LAYERS[i]} (down) with ${A.LAYERS[j]} (across)`;if(i===j){$('tab').innerHTML='';$('say').textContent='Choose two different layers.';return}
+const C=A.pairCounts(W[i],W[j]);field('tab',n,n,(r,c)=>({t:C[r][c]===1?'✓':C[r][c]||'',a:C[r][c]===1?.45:C[r][c]>1?.8:0,color:C[r][c]===1?'var(--s3)':'var(--s2)',b:C[r][c]?null:'var(--s2)',title:C[r][c]+' times'}),null,420);
+const bad=C.flat().filter(x=>x!==1).length,lat=W.map(A.isLatin),row=lat.every(Boolean);$('say').textContent=sel?'Now click the second tile.':!row||bad?`${bad?`${bad} of ${n*n} boxes are wrong: some combinations appear twice, others never.`:'These two layers still fit together.'} ${row?'':'And a colour appears twice in a row or column.'}`:`All ${n*n} combinations appear exactly once, and every row and column has everything once.`}
+$('kind').oninput=()=>{sizes();make()};['n','pal','lay'].forEach(i=>$(i).oninput=make);$('a').oninput=$('b').oninput=check;$('new').onclick=()=>{seed=seed%9973+7;make()};$('undo').onclick=()=>{W=structuredClone(S);sel=null;check()};
+const save=(u,n)=>{const a=document.createElement('a');a.href=u;a.download=n;a.click()},nm=()=>`latin-${$('kind').value}-${$('n').value}-${seed}`;
+$('svg').onclick=()=>save(URL.createObjectURL(new Blob([pic],{type:'image/svg+xml'})),nm()+'.svg');
+$('png').onclick=()=>{const im=new Image(),[,w,h]=pic.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/).map(Number),z=2400;im.onload=()=>{const c=document.createElement('canvas');c.width=z;c.height=Math.round(z*h/w);const g=c.getContext('2d');if($('kind').value==='p'){g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height)}g.drawImage(im,0,0,c.width,c.height);c.toBlob(b=>save(URL.createObjectURL(b),nm()+'.png'))};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(pic.replace('<svg ',`<svg width="${z}" height="${Math.round(z*h/w)}" `))};
+$('euler').onclick=()=>{$('eu').textContent='Working …';setTimeout(()=>{const t=performance.now();let n=0,z=0,m=0;for(const L of A.reducedSquares(6)){n++;if(!A.transversals(L).length)z++;if(A.mate(L))m++}$('eu').textContent=`${n.toLocaleString('en-US')} squares tried in ${fmt((performance.now()-t)/1000,2)} seconds. These are all squares whose first row and column are in order, and every other one is only a reordering. ${z.toLocaleString('en-US')} of them have no suitable group at all. Squares with a partner: ${m}.`},30)};
+sizes();make();
+</script>
+</body>
+</html>
